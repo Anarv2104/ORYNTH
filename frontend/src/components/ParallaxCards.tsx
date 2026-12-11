@@ -1,9 +1,11 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from "framer-motion";
 
 export default function ParallaxCards() {
   const containerRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
+  // With reduced motion the cards do not drift: only the content card is shown, statically.
+  const reduceMotion = useReducedMotion();
 
   // Scroll progress tracking
   const { scrollYProgress } = useScroll({
@@ -45,11 +47,12 @@ export default function ParallaxCards() {
   const circleScale = useTransform(smoothProgress, [0, 0.3, 0.6, 1], [0.95, 1, 1.05, 1]);
 
   return (
-    <section ref={sectionRef} className="min-h-[120vh] sm:min-h-[150vh] md:min-h-[180vh] flex items-center justify-center px-4 sm:px-6 pt-0 pb-16 sm:pb-24 md:pb-32 relative overflow-x-hidden bg-[#000000]">
+    <section ref={sectionRef} aria-label="Orynth in one sentence" className={`${reduceMotion ? "py-24" : "min-h-[120vh] sm:min-h-[150vh] md:min-h-[180vh]"} flex items-center justify-center px-4 sm:px-6 pt-0 pb-16 sm:pb-24 md:pb-32 relative overflow-x-hidden bg-[#000000]`}>
       {/* Background Layer - 4 Radial Circles synced with card drift */}
       <motion.div 
+        aria-hidden="true"
         className="absolute inset-0 overflow-hidden pointer-events-none will-change-transform"
-        style={{ opacity: circleOpacity, scale: circleScale }}
+        style={reduceMotion ? { opacity: 0.6 } : { opacity: circleOpacity, scale: circleScale }}
       >
         {/* Noise Texture Overlay */}
         <div 
@@ -118,7 +121,8 @@ export default function ParallaxCards() {
         style={{ perspective: "1000px" }}
       >
         {/* Card 1 - Bottom (drifts down-left) */}
-        <motion.div
+        {!reduceMotion && <motion.div
+          aria-hidden="true"
           className="absolute inset-0 rounded-3xl backdrop-blur-xl overflow-hidden"
           style={{
             background:
@@ -148,7 +152,7 @@ export default function ParallaxCards() {
               }}
             />
           </div>
-        </motion.div>
+        </motion.div>}
 
         {/* Card 2 - Middle (stays centered with content) */}
         <motion.div
@@ -159,11 +163,13 @@ export default function ParallaxCards() {
             border: "1px solid rgba(255, 255, 255, 0.15)",
             boxShadow:
               "0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 0 0 rgba(255, 255, 255, 0.08)",
-            x: card2TranslateX,
-            y: card2TranslateY,
-            scale: card2Scale,
-            opacity: card2Opacity,
-            rotateZ: card2Rotate,
+            ...(reduceMotion ? {} : {
+              x: card2TranslateX,
+              y: card2TranslateY,
+              scale: card2Scale,
+              opacity: card2Opacity,
+              rotateZ: card2Rotate,
+            }),
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
             transformStyle: 'preserve-3d',
@@ -185,20 +191,24 @@ export default function ParallaxCards() {
           {/* Content */}
           <div className="relative z-10 text-center px-4">
             {/* Description */}
-            <p className="text-white/60 text-xs sm:text-sm md:text-base max-w-lg mx-auto tracking-wide leading-relaxed">
-              The future of AI identity management. Secure, decentralized, and
-              built for the next generation of autonomous systems.
+            <p className="text-neutral-200 text-sm sm:text-base md:text-lg max-w-lg mx-auto tracking-wide leading-relaxed">
+              Identity, runtime evidence and plain explanations for the autonomous
+              agents you already run.
             </p>
 
-            {/* CTA Button */}
-            <button className="mt-6 sm:mt-8 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/20 text-white text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 touch-manipulation">
-              Get Started
-            </button>
+            {/* CTA: in-page link (there is no sign-up flow yet) */}
+            <a
+              href="#capabilities"
+              className="inline-block mt-6 sm:mt-8 px-6 sm:px-8 py-2.5 sm:py-3 rounded-full bg-white/10 hover:bg-white/20 active:bg-white/25 border border-white/25 text-white text-xs sm:text-sm tracking-wider uppercase transition-colors duration-300 touch-manipulation"
+            >
+              See how it works
+            </a>
           </div>
         </motion.div>
 
         {/* Card 3 - Top (drifts up-right with logo only) */}
-        <motion.div
+        {!reduceMotion && <motion.div
+          aria-hidden="true"
           className="absolute inset-0 rounded-3xl backdrop-blur-xl flex flex-col items-center justify-center p-8 md:p-12 overflow-hidden"
           style={{
             background:
@@ -232,18 +242,19 @@ export default function ParallaxCards() {
           {/* Content - Logo and text side by side */}
           <div className="relative z-10 flex items-center justify-center gap-3 sm:gap-4 px-4">
             {/* Logo */}
+            {/* Existing mark artwork; the approved compact mark is still outstanding */}
             <img
               src="/Transparent logo 1.png"
-              alt="Orynth Logo"
+              alt=""
               className="h-12 sm:h-14 md:h-16 lg:h-20 w-auto"
             />
 
             {/* Text - using same style as navbar */}
-            <span className="text-white/60 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal tracking-[0.15em] sm:tracking-[0.2em] uppercase">
+            <span className="text-white/70 text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-normal tracking-[0.15em] sm:tracking-[0.2em] uppercase">
               ORYNTH
             </span>
           </div>
-        </motion.div>
+        </motion.div>}
       </div>
     </section>
   );

@@ -1,61 +1,64 @@
 import { useEffect, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
+const ACTIVE_CLASS = 'has-custom-cursor';
+
+/**
+ * Decorative cursor for fine pointers. The system cursor is hidden only while the
+ * mouse is in use: keyboard navigation, touch input and prefers-reduced-motion all
+ * keep the normal system cursor and remove this element.
+ */
 export default function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
-  const [isHovering, setIsHovering] = useState(false);
-  const [isTouchDevice] = useState(() => 'ontouchstart' in window || navigator.maxTouchPoints > 0);
-  const requestRef = useRef<number | null>(null);
-  const positionRef = useRef({ x: 0, y: 0 });
+  const reduceMotion = useReducedMotion();
+  const [finePointer] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
+  );
+  const enabled = finePointer && !reduceMotion;
 
   useEffect(() => {
-    if (isTouchDevice) return; // Don't set up cursor on touch devices
+    const cursor = cursorRef.current;
+    if (!enabled || !cursor) return;
+    const root = document.documentElement;
+    const position = { x: 0, y: 0 };
+    let frame = 0;
 
-    const updatePosition = (e: MouseEvent) => {
-      positionRef.current = { x: e.clientX, y: e.clientY };
-      
-      // Check if hovering over interactive elements
+    const show = (visible: boolean) => {
+      root.classList.toggle(ACTIVE_CLASS, visible);
+      cursor.style.opacity = visible ? '1' : '0';
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      position.x = e.clientX;
+      position.y = e.clientY;
       const target = e.target as HTMLElement;
-      const isInteractive = 
-        target.tagName === 'BUTTON' ||
-        target.tagName === 'A' ||
-        target.closest('button') !== null ||
-        target.closest('a') !== null ||
-        target.style.cursor === 'pointer';
-      
-      setIsHovering(isInteractive);
+      cursor.classList.toggle('hover', target.closest('a, button, [role="button"], summary') !== null);
+      show(true);
     };
-
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') show(false);
+    };
+    const onLeave = () => show(false);
     const animate = () => {
-      if (cursorRef.current) {
-        const { x, y } = positionRef.current;
-        cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      }
-      requestRef.current = requestAnimationFrame(animate);
+      cursor.style.transform = `translate3d(${position.x}px, ${position.y}px, 0) translate(-50%, -50%)`;
+      frame = requestAnimationFrame(animate);
     };
 
-    window.addEventListener('mousemove', updatePosition);
-    requestRef.current = requestAnimationFrame(animate);
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mouseleave', onLeave);
+    frame = requestAnimationFrame(animate);
 
     return () => {
-      window.removeEventListener('mousemove', updatePosition);
-      if (requestRef.current) {
-        cancelAnimationFrame(requestRef.current);
-      }
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mouseleave', onLeave);
+      cancelAnimationFrame(frame);
+      root.classList.remove(ACTIVE_CLASS);
     };
-  }, [isTouchDevice]);
+  }, [enabled]);
 
-  // Don't render cursor on touch devices
-  if (isTouchDevice) {
-    return null;
-  }
+  if (!enabled) return null;
 
-  return (
-    <div
-      ref={cursorRef}
-      className={`custom-cursor ${isHovering ? 'hover' : ''}`}
-      style={{
-        willChange: 'transform',
-      }}
-    />
-  );
+  return <div ref={cursorRef} aria-hidden="true" className="custom-cursor" style={{ opacity: 0, willChange: 'transform' }} />;
 }

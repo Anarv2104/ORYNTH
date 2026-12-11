@@ -19,14 +19,38 @@ html, body {
   touch-action: manipulation;
 }
 
-/* Hide cursor only on non-touch devices */
+/* Hide the system cursor only while the custom cursor is active.
+   CustomCursor adds .has-custom-cursor on mouse movement and removes it on
+   keyboard navigation, for touch input and when reduced motion is preferred. */
 @media (hover: hover) and (pointer: fine) {
-  html, body {
-    cursor: none;
-  }
-  
-  * {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
     cursor: none !important;
+  }
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Anchor targets clear the fixed navbar */
+section[id], main[id] {
+  scroll-margin-top: 88px;
+}
+
+/* Reduced motion: stop CSS animations and transitions site-wide */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .custom-cursor {
+    display: none !important;
   }
 }
 

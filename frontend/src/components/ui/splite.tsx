@@ -1,11 +1,30 @@
-"use client"
+import { Suspense, lazy, useEffect, useState, useRef } from "react"
+import type { Application } from "@splinetool/runtime"
 
-import { Suspense, useEffect, useState, useRef } from "react"
-import Spline from "@splinetool/react-spline"
+// Loaded on demand so the Spline runtime (~2 MB) is not part of the main bundle
+// and is never downloaded when the scene is skipped (for example, reduced motion).
+const Spline = lazy(() => import("@splinetool/react-spline"))
 
 interface SplineSceneProps {
   scene: string
   className?: string
+}
+
+/** Static stand-in shown while the scene loads, and used on its own when motion is reduced. */
+export function SceneFallback() {
+  return (
+    <div className="w-full h-full flex items-center justify-center" aria-hidden="true">
+      <div
+        className="relative rounded-full"
+        style={{
+          width: "min(220px, 70%)",
+          aspectRatio: "1 / 1",
+          background: "radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.1))",
+          boxShadow: "0 20px 60px rgba(255, 255, 255, 0.1), inset 0 0 40px rgba(255, 255, 255, 0.08)",
+        }}
+      />
+    </div>
+  )
 }
 
 export function SplineScene({ scene, className }: SplineSceneProps) {
@@ -13,7 +32,7 @@ export function SplineScene({ scene, className }: SplineSceneProps) {
   const [shouldLoad, setShouldLoad] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
   const containerRef = useRef<HTMLDivElement>(null)
-  const splineRef = useRef<any>(null)
+  const splineRef = useRef<Application | null>(null)
 
   // Intersection Observer: load Spline when near viewport, pause when scrolled away
   useEffect(() => {
@@ -25,44 +44,29 @@ export function SplineScene({ scene, className }: SplineSceneProps) {
           if (entry.isIntersecting && !shouldLoad) {
             setShouldLoad(true)
           }
-          // Pause/resume rendering based on visibility
           setIsVisible(entry.isIntersecting)
         })
       },
-      {
-        rootMargin: "200px",
-        threshold: 0,
-      }
+      { rootMargin: "200px", threshold: 0 }
     )
 
     observer.observe(containerRef.current)
-
     return () => observer.disconnect()
   }, [shouldLoad])
 
-  // Pause animations when tab is inactive (Page Visibility API)
+  // Pause rendering when the tab is hidden
   useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        setIsVisible(false)
-      } else {
-        setIsVisible(true)
-      }
-    }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+    const handleVisibilityChange = () => setIsVisible(!document.hidden)
+    document.addEventListener("visibilitychange", handleVisibilityChange)
+    return () => document.removeEventListener("visibilitychange", handleVisibilityChange)
   }, [])
 
-  // Control Spline rendering based on visibility
+  // The runtime exposes play()/stop(); the previous pause() call did not exist.
   useEffect(() => {
-    if (splineRef.current && splineRef.current.pause && splineRef.current.play) {
-      if (isVisible) {
-        splineRef.current.play()
-      } else {
-        splineRef.current.pause()
-      }
-    }
+    const spline = splineRef.current
+    if (!spline) return
+    if (isVisible) spline.play()
+    else spline.stop()
   }, [isVisible])
 
   // Fetch scene as blob for better caching and performance
@@ -89,66 +93,22 @@ export function SplineScene({ scene, className }: SplineSceneProps) {
 
     return () => {
       cancelled = true
-      if (objectUrl) {
-        try {
-          URL.revokeObjectURL(objectUrl)
-        } catch (e) {
-          /* ignore */
-        }
-      }
+      if (objectUrl) URL.revokeObjectURL(objectUrl)
     }
   }, [scene, shouldLoad])
 
   return (
-    <div ref={containerRef} className={`w-full h-full ${className || ""}`}>
+    <div ref={containerRef} className={`w-full h-full ${className || ""}`} aria-hidden="true">
       {!shouldLoad || !sceneUrl ? (
-        // Instant loading placeholder - lightweight CSS gradient sphere
-        <div className="w-full h-full flex items-center justify-center">
-          <div 
-            className="relative"
-            style={{
-              width: "220px",
-              height: "220px",
-              borderRadius: "50%",
-              background: "radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.1))",
-              boxShadow: "0 20px 60px rgba(255, 255, 255, 0.1), inset 0 0 40px rgba(255, 255, 255, 0.08)",
-              animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-            }}
-          >
-            <div 
-              className="absolute inset-0 rounded-full"
-              style={{
-                background: "radial-gradient(circle at 70% 70%, transparent 30%, rgba(0, 0, 0, 0.2))",
-              }}
-            />
-          </div>
-        </div>
+        <SceneFallback />
       ) : (
-        <Suspense
-          fallback={
-            <div className="w-full h-full flex items-center justify-center">
-              <div 
-                style={{
-                  width: "220px",
-                  height: "220px",
-                  borderRadius: "50%",
-                  background: "radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.1))",
-                  boxShadow: "0 20px 60px rgba(255, 255, 255, 0.1)",
-                  animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-                }}
-              />
-            </div>
-          }
-        >
-          {/* @ts-ignore - Spline types can be added later if needed */}
-          <Spline 
-            scene={sceneUrl} 
+        <Suspense fallback={<SceneFallback />}>
+          <Spline
+            scene={sceneUrl}
             className={className}
-            onLoad={(spline: any) => {
+            onLoad={(spline) => {
               splineRef.current = spline
-              if (!isVisible && spline.pause) {
-                spline.pause()
-              }
+              if (!isVisible) spline.stop()
             }}
           />
         </Suspense>

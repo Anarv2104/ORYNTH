@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform, useSpring } from "framer-motion";
 import Button from "./ui/button";
 
 interface ParticlePosition {
@@ -21,6 +21,7 @@ const particlePositions: ParticlePosition[] = [...Array(12)].map((_, i) => ({
 
 export default function CTASection() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
   // Scroll progress tracking
   const { scrollYProgress } = useScroll({
@@ -40,11 +41,12 @@ export default function CTASection() {
   const circleOpacity = useTransform(smoothProgress, [0, 0.3, 0.6, 1], [0.3, 0.8, 1, 0.5]);
 
   return (
-    <section ref={sectionRef} className="relative min-h-screen flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 lg:px-20 xl:px-28 py-24 md:py-32 bg-[#050505] overflow-hidden">
+    <section ref={sectionRef} aria-labelledby="cta-title" className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 sm:px-10 md:px-16 lg:px-20 xl:px-28 py-24 md:py-32 bg-[#050505] overflow-hidden">
       {/* Blurry circles background - like ParallaxCards with scroll animation */}
       <motion.div 
+        aria-hidden="true"
         className="absolute inset-0 overflow-hidden pointer-events-none will-change-transform"
-        style={{ scale: circleScale, opacity: circleOpacity }}
+        style={reduceMotion ? { opacity: 0.8 } : { scale: circleScale, opacity: circleOpacity }}
       >
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
           {/* Circle 1 - Smallest */}
@@ -98,7 +100,7 @@ export default function CTASection() {
       </motion.div>
 
       {/* Animated concentric rings background */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center pointer-events-none">
         {/* Outer ring */}
         <motion.div
           initial={{ opacity: 0, scale: 0.8 }}
@@ -142,8 +144,8 @@ export default function CTASection() {
       </div>
 
       {/* Floating particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {particlePositions.map((particle) => (
+      <div aria-hidden="true" className="absolute inset-0 overflow-hidden pointer-events-none">
+        {!reduceMotion && particlePositions.map((particle) => (
           <motion.div
             key={particle.id}
             className="absolute w-1 h-1 rounded-full bg-white/10"
@@ -167,7 +169,8 @@ export default function CTASection() {
       </div>
 
       {/* Floating credential cards - hidden on mobile/tablet, shown on large screens */}
-      <div className="hidden lg:block absolute inset-0 pointer-events-none">
+      {/* Decorative record cards (illustrative; no "verified" claims) */}
+      <div aria-hidden="true" className="hidden lg:block absolute inset-0 pointer-events-none">
         {/* Main identity card - left - moved closer */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
@@ -194,16 +197,14 @@ export default function CTASection() {
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
               </div>
-              <span className="text-[10px] tracking-widest uppercase text-white/50">Agent Identity</span>
+              <span className="text-[10px] tracking-widest uppercase text-white/60">Passport</span>
             </div>
             <div className="space-y-2">
               <div className="h-2.5 w-4/5 rounded bg-white/10" />
               <div className="h-2.5 w-3/5 rounded bg-white/5" />
             </div>
-            {/* Verified indicator */}
-            <div className="absolute bottom-4 right-4 flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500/60" />
-              <span className="text-[8px] tracking-wider uppercase text-white/40">Verified</span>
+            <div className="absolute bottom-4 right-4">
+              <span className="text-[9px] tracking-wider uppercase text-white/50 font-mono">REGISTERED</span>
             </div>
           </motion.div>
         </motion.div>
@@ -235,17 +236,14 @@ export default function CTASection() {
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                 </svg>
               </div>
-              <span className="text-[10px] tracking-widest uppercase text-white/50">Authority Token</span>
+              <span className="text-[10px] tracking-widest uppercase text-white/60">Handoff Health</span>
             </div>
             <div className="space-y-2">
               <div className="h-2.5 w-full rounded bg-white/8" />
               <div className="h-2.5 w-2/3 rounded bg-white/4" />
             </div>
-            {/* Tap indicator */}
             <div className="absolute bottom-4 right-4">
-              <div className="w-5 h-5 rounded-full border border-white/15 flex items-center justify-center">
-                <div className="w-2 h-2 rounded-full bg-white/25" />
-              </div>
+              <span className="text-[9px] tracking-wider uppercase text-white/50 font-mono">1 unmatched</span>
             </div>
           </motion.div>
         </motion.div>
@@ -262,8 +260,8 @@ export default function CTASection() {
           className="mb-8 sm:mb-10"
         >
           <div className="inline-flex items-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full border border-white/10 bg-white/2">
-            <span className="text-[10px] sm:text-[11px] tracking-[0.15em] sm:tracking-[0.2em] uppercase text-white/50">
-              START EXPLORING
+            <span className="text-[10px] sm:text-[11px] tracking-[0.15em] sm:tracking-[0.2em] uppercase text-neutral-300">
+              DEVELOPMENT PREVIEW
             </span>
           </div>
         </motion.div>
@@ -274,12 +272,13 @@ export default function CTASection() {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
           viewport={{ once: true, amount: 0.5 }}
+          id="cta-title"
           className="text-[40px] sm:text-[52px] md:text-[64px] lg:text-[76px] font-light leading-[1.05] tracking-[-0.02em] mb-6 sm:mb-8"
         >
           <span 
             className="bg-clip-text text-transparent"
             style={{ 
-              background: 'linear-gradient(to right, #FFFFFF 0%, #E0E0E0 40%, #A0A0A0 80%, #707070 100%)',
+              background: 'linear-gradient(to right, #FFFFFF 0%, #E0E0E0 40%, #B0B0B0 80%, #9A9A9A 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -291,7 +290,7 @@ export default function CTASection() {
           <span 
             className="bg-clip-text text-transparent"
             style={{ 
-              background: 'linear-gradient(to right, #707070 0%, #A0A0A0 30%, #D0D0D0 60%, #FFFFFF 100%)',
+              background: 'linear-gradient(to right, #9A9A9A 0%, #B0B0B0 30%, #D0D0D0 60%, #FFFFFF 100%)',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
@@ -308,14 +307,11 @@ export default function CTASection() {
           transition={{ duration: 0.8, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
           viewport={{ once: true, amount: 0.5 }}
           className="text-[14px] sm:text-[15px] md:text-[16px] leading-[1.8] font-light max-w-lg px-4 mb-10 sm:mb-12"
-          style={{
-            background: 'linear-gradient(to bottom, #909090 0%, #606060 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}
         >
-          Discover the identity layer designed for autonomous AI systems, enabling trust, authority, and safe interaction across environments.
+          <span className="text-neutral-300">
+            Orynth is in development preview. There is no public sign-up, documentation site or pricing yet,
+            and this page will say so when that changes.
+          </span>
         </motion.p>
 
         {/* CTA Buttons - matching About section */}
@@ -326,18 +322,18 @@ export default function CTASection() {
           viewport={{ once: true, amount: 0.5 }}
           className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5"
         >
-          <Button variant="primary">
-            EXPLORE PLATFORM
+          <Button variant="primary" href="#capabilities">
+            Review the capabilities
           </Button>
-          
-          <Button variant="secondary">
-            READ DOCUMENTATION
+          <Button variant="secondary" href="#status">
+            See where we are
           </Button>
         </motion.div>
       </div>
 
       {/* Noise texture overlay */}
-      <div 
+      <div
+        aria-hidden="true"
         className="absolute inset-0 opacity-[0.02] mix-blend-overlay pointer-events-none"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,

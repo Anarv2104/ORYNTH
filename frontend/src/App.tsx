@@ -1,91 +1,69 @@
+import { MotionConfig, useReducedMotion } from "framer-motion";
 import MainLayout from "./layout/MainLayout.tsx";
+import CustomCursor from "./components/CustomCursor.tsx";
 import ParallaxCards from "./components/ParallaxCards.tsx";
 import About from "./components/About.tsx";
 import Marquee from "./components/Marquee.tsx";
 import IdentityGap from "./components/IdentityGap.tsx";
 import TheShift from "./components/TheShift.tsx";
 import WhatIsOrynth from "./components/WhatIsOrynth.tsx";
+import PassportPreview from "./components/PassportPreview.tsx";
+import ObservabilityPreview from "./components/ObservabilityPreview.tsx";
+import DecisionIntelligence from "./components/DecisionIntelligence.tsx";
 import BenefitsGrid from "./components/BenefitsGrid.tsx";
-import ReliabilityControl from "./components/ReliabilityControl.tsx";
 import TrustEnforcement from "./components/TrustEnforcement.tsx";
+import ReliabilityControl from "./components/ReliabilityControl.tsx";
 import CTASection from "./components/CTASection.tsx";
 import HelpSection from "./components/HelpSection.tsx";
-import Footer from "./components/Footer.tsx";
+import { SectionBadge } from "./components/ui/badge.tsx";
+import { useSmoothScroll } from "./lib/useSmoothScroll.ts";
 
 export default function App() {
+  const reduceMotion = useReducedMotion();
+  // Lenis smooth scrolling is skipped entirely when the visitor prefers reduced motion.
+  useSmoothScroll(!reduceMotion);
+
   return (
-    <MainLayout>
-      <section className="min-h-[60vh] sm:min-h-[65vh] md:min-h-[70vh] flex flex-col items-center justify-center px-4 sm:px-6 py-16 sm:py-20 pb-0 bg-[#000000]">
-        {/* Top badge */}
-        <div className="mb-6 sm:mb-8">
-          <div className="inline-flex items-center px-5 sm:px-6 py-2.5 sm:py-3 rounded-full border border-white/10 bg-transparent">
-            <span className="text-[10px] sm:text-[11px] tracking-[0.15em] sm:tracking-[0.2em] uppercase text-white/50">
-              TRUST, REDEFINED
-            </span>
-          </div>
-        </div>
-
-        {/* Main heading */}
-        <h2 className="text-center text-[32px] sm:text-[40px] md:text-[52px] lg:text-[64px] font-light leading-[1.1] tracking-[-0.02em] px-4">
-          <div 
-            className="bg-linear-to-r from-white via-white/50 via-40% to-white/20 bg-clip-text text-transparent"
-            style={{ 
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}
+    // reducedMotion="user": framer-motion drops transform animations for visitors who prefer reduced motion.
+    <MotionConfig reducedMotion="user">
+      <CustomCursor />
+      <MainLayout>
+        {/* Overview */}
+        <section
+          id="overview"
+          aria-labelledby="overview-title"
+          className="min-h-[60vh] flex flex-col items-center justify-center px-5 sm:px-6 py-20 sm:py-24 bg-[#000000]"
+        >
+          <SectionBadge className="mb-6 sm:mb-8">Overview</SectionBadge>
+          <h2
+            id="overview-title"
+            className="text-center text-[30px] sm:text-[40px] md:text-[52px] lg:text-[60px] font-light leading-[1.1] tracking-[-0.02em] max-w-4xl"
           >
-            TRUST MADE SIMPLE.
-          </div>
-          <div 
-            className="bg-linear-to-r from-white/20 via-white/50 via-60% to-white bg-clip-text text-transparent mt-1"
-            style={{ 
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent'
-            }}
-          >
-            EVERYWHERE IT MATTERS.
-          </div>
-        </h2>
-      </section>
+            <span className="block text-white">Two products.</span>
+            <span className="block text-neutral-400">One shared way of explaining what happened.</span>
+          </h2>
+          <p className="mt-6 sm:mt-8 max-w-2xl text-center text-[15px] sm:text-base leading-relaxed text-neutral-300">
+            Identity &amp; Passport records who an agent is and what it has proven. Observability &amp; Runtime
+            Intelligence records what reported agents did. Decision Intelligence, shared across both, explains the
+            evidence and names what is still unknown.
+          </p>
+        </section>
 
-      {/* Parallax Cards Section */}
-      <ParallaxCards />
-
-      {/* About Section */}
-      <About />
-
-      {/* Marquee Loop Section */}
-      <Marquee />
-
-      {/* The Identity Gap Section */}
-      <IdentityGap />
-
-      {/* The Shift Section */}
-      <TheShift />
-
-      {/* Marquee Loop Section 2 */}
-      <Marquee />
-
-      {/* What Is Orynth Section */}
-      <WhatIsOrynth />
-
-      {/* Benefits Grid Section */}
-      <BenefitsGrid />
-
-      {/* Reliability & Control Section */}
-      <ReliabilityControl />
-
-      {/* Trust Enforcement Section */}
-      <TrustEnforcement />
-
-      {/* CTA Section */}
-      <CTASection />
-
-      {/* Help / FAQ Section */}
-      <HelpSection />
-
-      {/* Footer */}
-      <Footer />
-    </MainLayout>
+        <ParallaxCards />
+        <About />
+        <Marquee />
+        <IdentityGap />
+        <TheShift />
+        <WhatIsOrynth />
+        <PassportPreview />
+        <ObservabilityPreview />
+        <DecisionIntelligence />
+        <BenefitsGrid />
+        <TrustEnforcement />
+        <ReliabilityControl />
+        <CTASection />
+        <HelpSection />
+      </MainLayout>
+    </MotionConfig>
   );
 }

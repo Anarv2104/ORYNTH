@@ -1,35 +1,36 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
+// Boundaries of V1. This section previously claimed runtime blocking and permission-gated execution,
+// which Orynth does not do (detection-first; see ORY-ARCH-002 in the audit).
 const features = [
   {
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M21 21l-4.35-4.35"/>
       </svg>
     ),
-    title: ["Cryptographic", " Verification"],
-    description: "All identities and assertions are validated using cryptographic proofs, ensuring authenticity and integrity."
+    title: "Detection, not enforcement",
+    description: "V1 does not block or enforce runtime actions and does not control external tool execution. It records, explains and points to what to investigate."
   },
   {
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-        <path d="M9 12l2 2 4-4"/>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="8" cy="15" r="4"/>
+        <path d="M10.8 12.2L20 3M17 6l3 3"/>
       </svg>
     ),
-    title: ["Authority", " Validation"],
-    description: "Execution is allowed only when permissions align with declared identity and approved intent."
+    title: "Key possession, not proof of origin",
+    description: "Registration binds an identity to an Ed25519 key the agent must prove it holds. That shows continuity of a key, not who built the agent or whether it is safe."
   },
   {
     icon: (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="10"/>
-        <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 4h16v12H8l-4 4z"/>
       </svg>
     ),
-    title: ["Misuse", " Prevention"],
-    description: "Unauthorized actions are blocked at runtime, reducing impersonation and systemic risk."
+    title: "Self-report, labelled as such",
+    description: "A1 attestation is authenticated self-report. Independent verification is not established; A2 corroboration is planned."
   }
 ];
 
@@ -44,6 +45,7 @@ const starPositions = [...Array(20)].map((_, i) => ({
 
 // Star particles component using pre-generated positions
 function StarParticles() {
+  // Rendered only when motion is allowed
   return (
     <>
       {starPositions.map((star) => (
@@ -72,9 +74,11 @@ function StarParticles() {
 }
 
 // Animated mountain-like layers
-function AnimatedBackground() {
+function AnimatedBackground({ still }: { still: boolean }) {
+  // `still`: no drifting layers or twinkling stars (prefers-reduced-motion)
+  const loop = <T,>(value: T) => (still ? undefined : value);
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
       {/* Base gradient */}
       <div 
         className="absolute inset-0"
@@ -86,9 +90,9 @@ function AnimatedBackground() {
       {/* Animated fog/mist layers */}
       <motion.div
         className="absolute inset-0"
-        animate={{
+        animate={loop({
           backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
-        }}
+        })}
         transition={{
           duration: 60,
           repeat: Infinity,
@@ -102,9 +106,9 @@ function AnimatedBackground() {
       
       <motion.div
         className="absolute inset-0"
-        animate={{
+        animate={loop({
           backgroundPosition: ['100% 50%', '0% 50%', '100% 50%'],
-        }}
+        })}
         transition={{
           duration: 45,
           repeat: Infinity,
@@ -119,7 +123,7 @@ function AnimatedBackground() {
       {/* Mountain silhouette layers */}
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-[60%]"
-        animate={{ x: [0, -20, 0] }}
+        animate={loop({ x: [0, -20, 0] })}
         transition={{ duration: 30, repeat: Infinity, ease: "easeInOut" }}
         style={{
           background: `
@@ -132,7 +136,7 @@ function AnimatedBackground() {
       
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-[50%]"
-        animate={{ x: [0, 15, 0] }}
+        animate={loop({ x: [0, 15, 0] })}
         transition={{ duration: 40, repeat: Infinity, ease: "easeInOut" }}
         style={{
           clipPath: 'polygon(0% 100%, 0% 80%, 15% 60%, 25% 70%, 35% 50%, 45% 65%, 55% 45%, 65% 60%, 75% 50%, 85% 65%, 95% 55%, 100% 70%, 100% 100%)',
@@ -142,7 +146,7 @@ function AnimatedBackground() {
       
       <motion.div
         className="absolute bottom-0 left-0 right-0 h-[40%]"
-        animate={{ x: [0, -10, 0] }}
+        animate={loop({ x: [0, -10, 0] })}
         transition={{ duration: 50, repeat: Infinity, ease: "easeInOut" }}
         style={{
           clipPath: 'polygon(0% 100%, 0% 75%, 20% 55%, 30% 70%, 40% 50%, 50% 65%, 60% 55%, 70% 70%, 85% 50%, 100% 65%, 100% 100%)',
@@ -151,7 +155,7 @@ function AnimatedBackground() {
       />
 
       {/* Animated particles/stars */}
-      <StarParticles />
+      {!still && <StarParticles />}
 
       {/* Noise texture overlay */}
       <div 
@@ -174,144 +178,48 @@ function AnimatedBackground() {
 }
 
 export default function TrustEnforcement() {
+  const reduceMotion = useReducedMotion();
   return (
-    <section className="relative min-h-screen flex items-center justify-center py-20 md:py-32 overflow-hidden">
-      {/* Animated Background */}
-      <AnimatedBackground />
+    <section id="boundaries" aria-labelledby="boundaries-title" className="relative min-h-[90vh] flex items-center justify-center py-20 md:py-32 overflow-hidden">
+      <AnimatedBackground still={!!reduceMotion} />
 
-      {/* Content Card */}
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.9, ease: [0.23, 1, 0.32, 1] }}
         viewport={{ once: true, amount: 0.3 }}
-        className="relative z-10 w-full max-w-md mx-4 sm:mx-6 rounded-2xl overflow-hidden"
+        className="relative z-10 w-full max-w-lg mx-4 sm:mx-6 rounded-2xl overflow-hidden"
         style={{
-          background: 'linear-gradient(180deg, rgba(15,15,15,0.95) 0%, rgba(10,10,10,0.98) 100%)',
+          background: 'linear-gradient(180deg, rgba(15,15,15,0.96) 0%, rgba(10,10,10,0.98) 100%)',
           backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.12)',
         }}
       >
-        <div className="p-8 sm:p-10">
-          {/* Card Title */}
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
-            viewport={{ once: true, amount: 0.5 }}
-            className="text-[24px] sm:text-[28px] md:text-[32px] font-light leading-[1.1] tracking-[-0.02em] mb-8"
-          >
-            <span 
-              className="bg-clip-text text-transparent"
-              style={{ 
-                background: 'linear-gradient(to right, #FFFFFF 0%, #C8C8C8 50%, #A0A0A0 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}
-            >
-              TRUST
-            </span>
-            <br />
-            <span 
-              className="bg-clip-text text-transparent"
-              style={{ 
-                background: 'linear-gradient(to right, #A0A0A0 0%, #787878 50%, #585858 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}
-            >
-              ENFORCEMENT
-            </span>
-            <br />
-            <span 
-              className="bg-clip-text text-transparent"
-              style={{ 
-                background: 'linear-gradient(to right, #787878 0%, #585858 50%, #404040 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text'
-              }}
-            >
-              LAYER
-            </span>
-          </motion.h2>
+        <div className="p-7 sm:p-10">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-neutral-400 mb-4">Boundaries</p>
+          <h2 id="boundaries-title" className="text-[26px] sm:text-[30px] md:text-[34px] font-light leading-[1.1] tracking-[-0.02em] mb-8 text-neutral-100">
+            What Orynth does not claim
+          </h2>
 
-          {/* Divider */}
-          <div 
-            className="w-full h-px mb-8"
-            style={{ background: 'linear-gradient(to right, rgba(255,255,255,0.1), rgba(255,255,255,0.02))' }}
-          />
+          <div aria-hidden="true" className="w-full h-px mb-8 bg-white/10" />
 
-          {/* Features List */}
-          <div className="space-y-6">
+          <ul className="space-y-6">
             {features.map((feature, index) => (
-              <motion.div
-                key={index}
+              <motion.li
+                key={feature.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.15 + (index * 0.1), ease: [0.23, 1, 0.32, 1] }}
                 viewport={{ once: true, amount: 0.5 }}
                 className="relative"
               >
-                {/* Icon */}
-                <div 
-                  className="mb-2"
-                  style={{ color: 'rgba(255,255,255,0.35)' }}
-                >
-                  {feature.icon}
-                </div>
-
-                {/* Title */}
-                <h3 className="text-[14px] sm:text-[15px] font-light mb-1.5 tracking-[-0.01em]">
-                  <span 
-                    className="bg-clip-text text-transparent"
-                    style={{ 
-                      background: 'linear-gradient(to right, #ECECEC 0%, #C8C8C8 50%, #A0A0A0 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text'
-                    }}
-                  >
-                    {feature.title[0]}
-                  </span>
-                  <span 
-                    className="bg-clip-text text-transparent"
-                    style={{ 
-                      background: 'linear-gradient(to right, #787878 0%, #585858 100%)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                      backgroundClip: 'text'
-                    }}
-                  >
-                    {feature.title[1]}
-                  </span>
-                </h3>
-
-                {/* Description */}
-                <p 
-                  className="text-[12px] sm:text-[13px] leading-[1.6] font-light bg-clip-text text-transparent"
-                  style={{ 
-                    background: 'linear-gradient(to right, #787878 0%, #606060 50%, #505050 100%)',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text'
-                  }}
-                >
-                  {feature.description}
-                </p>
-
-                {/* Divider between items */}
-                {index < features.length - 1 && (
-                  <div 
-                    className="w-full h-px mt-6"
-                    style={{ background: 'linear-gradient(to right, rgba(255,255,255,0.06), rgba(255,255,255,0.01))' }}
-                  />
-                )}
-              </motion.div>
+                <div className="mb-2 text-neutral-400">{feature.icon}</div>
+                <h3 className="text-[16px] sm:text-[17px] font-normal mb-1.5 tracking-[-0.01em] text-neutral-100">{feature.title}</h3>
+                <p className="text-[14px] leading-[1.6] font-light text-neutral-300">{feature.description}</p>
+                {index < features.length - 1 && <div aria-hidden="true" className="w-full h-px mt-6 bg-white/10" />}
+              </motion.li>
             ))}
-          </div>
+          </ul>
         </div>
       </motion.div>
     </section>
