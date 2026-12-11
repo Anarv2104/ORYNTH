@@ -6,6 +6,8 @@ interface ButtonProps {
   children: ReactNode;
   variant?: "primary" | "secondary";
   onClick?: () => void;
+  /** When set, renders a link styled as a button. */
+  href?: string;
   className?: string;
 }
 
@@ -13,13 +15,17 @@ export default function Button({
   children, 
   variant = "primary", 
   onClick,
+  href,
   className = "" 
 }: ButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
+  const Element = href ? motion.a : motion.button;
+  const linkProps = href ? { href } : { type: "button" as const };
   
   if (variant === "primary") {
     return (
-      <motion.button
+      <Element
+        {...linkProps}
         onClick={onClick}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
@@ -86,6 +92,7 @@ export default function Button({
             viewBox="0 0 16 16"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
             className="transition-transform duration-200"
           >
             <path
@@ -97,13 +104,14 @@ export default function Button({
             />
           </svg>
         </span>
-      </motion.button>
+      </Element>
     );
   }
   
   // Secondary button
   return (
-    <motion.button
+    <Element
+      {...linkProps}
       onClick={onClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -146,6 +154,6 @@ export default function Button({
       >
         {children}
       </span>
-    </motion.button>
+    </Element>
   );
 }

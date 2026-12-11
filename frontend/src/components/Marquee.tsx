@@ -1,15 +1,15 @@
 export default function Marquee() {
-  // Content sequence for the marquee
+  // What Orynth helps teams do. Earlier words ("VERIFIED", "TRUSTED", "CREDIBLE") implied
+  // assurances Orynth does not provide, so they were replaced.
   const items = [
-    'RECOGNIZED',
-    'VERIFIED',
-    'CREDIBLE',
-    'INTEROPERABLE',
-    'TRUSTED',
+    'IDENTIFY',
+    'OBSERVE',
+    'EXPLAIN',
+    'INVESTIGATE',
   ];
 
   return (
-    <section className="orynth-marquee w-full overflow-hidden relative py-2 md:py-3">
+    <section aria-hidden="true" className="orynth-marquee w-full overflow-hidden relative py-2 md:py-3">
       {/* Vertical gradient background */}
       <div 
         className="absolute inset-0"
@@ -59,9 +59,9 @@ export default function Marquee() {
               {items.map((text, index) => (
                 <div key={`item-${seqIndex}-${index}`} className="marquee-item">
                   <span className="marquee-text">{text}</span>
-                  <img 
-                    src="/Transparent logo 1.png" 
-                    alt="Orynth" 
+                  <img
+                    src="/Transparent logo 1.png"
+                    alt=""
                     className="marquee-logo"
                   />
                 </div>
@@ -133,10 +133,9 @@ export default function Marquee() {
           font-size: 2.5rem;
           font-weight: 400;
           letter-spacing: 0.02em;
-          color: #000000;
+          color: #8f8f8f;
           text-transform: uppercase;
           line-height: 1;
-          filter: brightness(2.3) grayscale(0.75) contrast(0.65);
           flex-shrink: 0;
           white-space: nowrap;
           will-change: transform;
@@ -147,7 +146,6 @@ export default function Marquee() {
           .marquee-text {
             font-size: 3rem;
             letter-spacing: 0.03em;
-            filter: brightness(2.4) grayscale(0.75) contrast(0.65);
           }
         }
 
@@ -155,7 +153,6 @@ export default function Marquee() {
           .marquee-text {
             font-size: 3.5rem;
             letter-spacing: 0.04em;
-            filter: brightness(2.5) grayscale(0.75) contrast(0.65);
           }
         }
 

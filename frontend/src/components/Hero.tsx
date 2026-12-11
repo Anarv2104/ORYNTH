@@ -1,213 +1,151 @@
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useEffect } from "react";
-import { SplineScene } from "@/components/ui/splite";
+import { SceneFallback, SplineScene } from "@/components/ui/splite";
+import Button from "./ui/button";
+
+const ease = [0.23, 1, 0.32, 1] as const;
+
+// Candidate headline (pending founder approval). See docs/website-audit.md.
+const headline = ["Know your agents.", "Understand their actions.", "Make informed decisions."];
+const headlineTone = ["text-white", "text-neutral-300", "text-neutral-400"];
 
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  
+
   const springConfig = { damping: 25, stiffness: 150 };
   const mouseXSpring = useSpring(mouseX, springConfig);
   const mouseYSpring = useSpring(mouseY, springConfig);
+  const gridX = useTransform(mouseXSpring, (value) => value * 0.5);
+  const gridY = useTransform(mouseYSpring, (value) => value * 0.5);
 
   useEffect(() => {
-    // Performance mark for hero render
     if (typeof performance !== 'undefined' && performance.mark) {
       performance.mark('hero-mount')
     }
+    // Pointer parallax only when motion is welcome
+    if (reduceMotion) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      const { clientX, clientY } = e;
       const { innerWidth, innerHeight } = window;
-      const x = (clientX - innerWidth / 2) / innerWidth;
-      const y = (clientY - innerHeight / 2) / innerHeight;
-      mouseX.set(x * 80);
-      mouseY.set(y * 80);
+      mouseX.set(((e.clientX - innerWidth / 2) / innerWidth) * 80);
+      mouseY.set(((e.clientY - innerHeight / 2) / innerHeight) * 80);
     };
 
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
-  }, [mouseX, mouseY]);
+  }, [mouseX, mouseY, reduceMotion]);
 
   return (
-    <motion.section 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-      className="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-4 sm:px-6 md:px-8 pt-24 sm:pt-28 md:pt-32"
+    <section
+      aria-labelledby="hero-title"
+      className="min-h-svh flex flex-col items-center justify-center relative overflow-hidden px-5 sm:px-6 md:px-8 pt-28 sm:pt-32 pb-16"
     >
-      {/* Radial gradient overlay with parallax - disabled on mobile */}
-      <motion.div 
-        className="absolute inset-0 bg-gradient-radial from-transparent via-black/50 to-black pointer-events-none hidden md:block"
-        style={{
-          x: mouseXSpring,
-          y: mouseYSpring,
-        }}
-      />
-      
-      {/* Grid background effect with parallax - reduced opacity on mobile */}
-      <motion.div 
-        className="absolute inset-0 opacity-[0.015] md:opacity-[0.025]"
+      {/* Grid background (pointer parallax disabled when motion is reduced) */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage: 'linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px)',
           backgroundSize: '40px 40px',
-          x: useTransform(mouseXSpring, (value) => value * 0.5),
-          y: useTransform(mouseYSpring, (value) => value * 0.5),
+          ...(reduceMotion ? {} : { x: gridX, y: gridY }),
         }}
       />
 
       <div className="relative w-full max-w-7xl">
-        {/* Main content: heading on left, 3D scene on right */}
-        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 md:gap-8">
-          {/* Main heading with staggered animation */}
-          <div className="text-center md:text-left flex-1">
-            <h1 className="text-[56px] sm:text-[70px] md:text-[100px] lg:text-[130px] xl:text-[150px] font-light leading-[0.9] md:leading-[0.85] tracking-[-0.02em]">
-              <motion.div 
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                className="bg-linear-to-r from-white via-white/50 via-40% to-white/20 bg-clip-text text-transparent"
-                style={{ 
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent'
-                }}
-              >
-                THE AI
-              </motion.div>
-              <motion.div 
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.45, ease: [0.23, 1, 0.32, 1] }}
-                className="mt-2 bg-linear-to-r from-white/20 via-white/50 via-60% to-white bg-clip-text text-transparent pl-40"
-                style={{ 
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent'
-                }}
-              >
-                IDENTITY
-              </motion.div>
-              <motion.div 
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.6, ease: [0.23, 1, 0.32, 1] }}
-                className="mt-2 bg-linear-to-r from-white via-white/50 via-40% to-white/20 bg-clip-text text-transparent"
-                style={{ 
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent'
-                }}
-              >
-                STANDARD
-              </motion.div>
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-10 md:gap-8">
+          <div className="flex-1 min-w-0">
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.1, ease }}
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-[11px] sm:text-xs tracking-wide text-neutral-200 mb-6 sm:mb-8"
+            >
+              <span aria-hidden="true" className="inline-block w-2 h-2 rounded-full bg-white" />
+              Development preview
+            </motion.p>
+
+            <h1
+              id="hero-title"
+              className="text-[38px] sm:text-[48px] md:text-[44px] lg:text-[56px] xl:text-[64px] font-light leading-[1.02] tracking-[-0.03em]"
+            >
+              {headline.map((line, i) => (
+                <motion.span
+                  key={line}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.2 + i * 0.15, ease }}
+                  className={`block ${headlineTone[i]}`}
+                >
+                  {line}
+                </motion.span>
+              ))}
             </h1>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.8, duration: 0.8, ease }}
+              className="mt-6 sm:mt-8 max-w-xl text-[15px] sm:text-base md:text-lg leading-relaxed text-neutral-300"
+            >
+              Orynth is infrastructure for identifying, understanding and investigating autonomous AI agents:
+              which agent acted, what it did, and what the evidence does and does not show.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1, duration: 0.6, ease }}
+              className="mt-8 sm:mt-10 flex flex-col sm:flex-row gap-4"
+            >
+              <Button variant="primary" href="#capabilities">See the capabilities</Button>
+              <Button variant="secondary" href="#status">Where we are</Button>
+            </motion.div>
           </div>
 
-          {/* 3D Spline scene beside heading */}
+          {/* Decorative 3D scene; a static stand-in replaces it when motion is reduced */}
           <div className="flex justify-center md:justify-end shrink-0">
             <div className="w-[220px] h-[220px] sm:w-[260px] sm:h-[260px] md:w-80 md:h-80 lg:w-[380px] lg:h-[380px] xl:w-[420px] xl:h-[420px]">
-              <SplineScene
-                scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
-                className="w-full h-full"
-              />
+              {reduceMotion ? (
+                <SceneFallback />
+              ) : (
+                <SplineScene
+                  scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+                  className="w-full h-full"
+                />
+              )}
             </div>
           </div>
         </div>
 
-        {/* Subheading with delayed fade-in */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ 
-            delay: 0.9, 
-            duration: 0.8,
-            ease: [0.23, 1, 0.32, 1]
-          }}
-          className="mt-8 sm:mt-10 md:mt-12 text-[10px] sm:text-xs text-white/60 tracking-[0.12em] sm:tracking-[0.15em] uppercase leading-relaxed text-center md:text-right md:pr-32 relative z-10 px-4"
-        >
-          Soon every AI will need identity. Orynth is where that identity begins.
-        </motion.p>
-
-        {/* Scroll indicator with breathing animation */}
+        {/* Scroll cue */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ 
-            opacity: 1, 
-            scale: 1,
-            y: [0, 8, 0]
+          initial={{ opacity: 0 }}
+          animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: [0, 8, 0] }}
+          transition={{
+            opacity: { duration: 0.5, delay: 1.2, ease },
+            y: { duration: 2.2, delay: 2, repeat: Infinity, ease: [0.25, 0.46, 0.45, 0.94] },
           }}
-          transition={{ 
-            opacity: { duration: 0.5, delay: 1.2, ease: [0.23, 1, 0.32, 1] },
-            scale: { duration: 0.5, delay: 1.2, ease: [0.23, 1, 0.32, 1] },
-            y: {
-              duration: 2.2,
-              delay: 2,
-              repeat: Infinity,
-              ease: [0.25, 0.46, 0.45, 0.94]
-            }
-          }}
-          className="mt-6 sm:mt-8 md:mt-3 flex justify-center md:justify-end md:pr-32"
+          className="mt-12 md:mt-6 flex justify-center md:justify-end md:pr-32"
         >
-          <motion.button 
-            whileHover={{ 
-              scale: 1.1,
-              boxShadow: "0 12px 48px rgba(255, 255, 255, 0.2), inset 0 2px 6px rgba(255, 255, 255, 0.8)"
-            }}
-            whileTap={{ 
-              scale: 0.97,
-              boxShadow: "0 4px 16px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.4)"
-            }}
-            transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
-            className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center cursor-pointer relative group touch-manipulation"
+          <a
+            href="#overview"
+            aria-label="Scroll to overview"
+            className="w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center relative touch-manipulation"
             style={{
               background: 'radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.95), rgba(240, 240, 240, 0.8) 25%, rgba(180, 180, 180, 0.6) 50%, rgba(120, 120, 120, 0.5) 75%, rgba(80, 80, 80, 0.6))',
               boxShadow: '0 8px 32px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -2px 4px rgba(0, 0, 0, 0.2)'
             }}
           >
-            {/* Shine layer */}
-            <div 
-              className="absolute inset-0 rounded-full"
-              style={{
-                background: 'radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.4), transparent 50%)'
-              }}
-            />
-            {/* Hover glow effect */}
-            <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-              style={{
-                background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.3), transparent 70%)',
-                filter: 'blur(8px)'
-              }}
-            />
-            {/* Arrow icon with breathing opacity */}
-            <motion.svg
-              animate={{
-                opacity: [0.6, 1, 0.6]
-              }}
-              transition={{
-                duration: 2.2,
-                delay: 2,
-                repeat: Infinity,
-                ease: [0.25, 0.46, 0.45, 0.94]
-              }}
-              width="20"
-              height="20"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="relative z-10"
-            >
-              <path
-                d="M8 3V13M8 13L4 9M8 13L12 9"
-                stroke="black"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </motion.svg>
-          </motion.button>
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 16 16" fill="none" className="relative z-10">
+              <path d="M8 3V13M8 13L4 9M8 13L12 9" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </a>
         </motion.div>
       </div>
 
-      {/* Bottom border line */}
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-white/10" />
-    </motion.section>
+      <div aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-px bg-white/10" />
+    </section>
   );
 }

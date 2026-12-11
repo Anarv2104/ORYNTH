@@ -2,31 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- 2.svg is the existing mark, used until the approved compact mark is supplied. -->
     <link rel="icon" type="image/svg+xml" href="/2.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+    <meta
+      name="description"
+      content="Orynth is infrastructure for identifying, understanding and investigating autonomous AI agents. Identity & Passport and Observability are available in development preview."
+    />
+
     <!-- Critical CSS for instant load feel -->
     <style>
       html, body { background: #000; margin: 0; padding: 0; }
       #root { background: #000; min-height: 100vh; }
     </style>
-    
-    <!-- Aggressive preconnect/prefetch for Spline assets with high priority -->
+
+    <!-- Warm the connection to the Spline host. The scene itself is fetched only when it is
+         actually rendered (it is skipped when the visitor prefers reduced motion). -->
     <link rel="preconnect" href="https://prod.spline.design" crossorigin />
-    <link rel="preconnect" href="https://cdn.spline.design" crossorigin />
-    <link rel="dns-prefetch" href="https://prod.spline.design" />
-    <link rel="dns-prefetch" href="https://cdn.spline.design" />
-    
-    <!-- Preload fonts if using any custom fonts -->
-    <link rel="preload" href="/Transparent logo 1.png" as="image" />
-    
-    <!-- High priority preload for Spline scene -->
-    <link rel="preload" href="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode" as="fetch" crossorigin fetchpriority="high">
-    
-    <!-- Prefetch common Spline runtime chunks -->
-    <link rel="prefetch" href="https://unpkg.com/@splinetool/runtime" crossorigin>
-    <link rel="prefetch" href="https://unpkg.com/@splinetool/viewer" crossorigin>
-    <title>ORYNTH - The AI Identity Standard</title>
+    <title>Orynth: identity and observability for autonomous AI agents</title>
   </head>
   <body>
     <div id="root"></div>
